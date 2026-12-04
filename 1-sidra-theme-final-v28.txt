@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>فاتورة</title>
+<style>
+:root {
+  --bg: #f5f5f5;
+  --paper: #ffffff;
+}
+
+@page {
+  margin: 2.5mm 7mm 2.5mm 0mm;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: auto !important;
+  min-height: 0 !important;
+  background-color: var(--bg);
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+  color: #000000;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+main {
+  background-color: var(--paper);
+  width: 100%;
+  max-width: 760px;
+  margin: 0.4rem auto;
+  padding: 10px 28px 10px 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 5px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  color: #000000;
+  direction: rtl;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #292524;
+    --paper: #ffffff;
+  }
+  main {
+    border: 1px solid #0c0a09;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media print {
+  html, body {
+    background-color: #ffffff;
+    display: block;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0;
+    padding: 0;
+  }
+  main {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.receipt-container {
+  width: 100%;
+  max-width: 100%;
+  color: #000000;
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+  font-size: 33px;
+  font-weight: 400;
+  line-height: 1.3;
+  direction: rtl;
+}
+
+/* 1. رأس الفاتورة */
+.header-section {
+  text-align: center;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1.5px solid #000000;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 4px;
+  width: 100%;
+}
+
+.business-logo {
+  display: block;
+  width: 330px;
+  max-width: 100%;
+  max-height: 270px;
+  image-rendering: pixelated;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.business-name {
+  font-size: 32px;
+  font-weight: 400;
+  margin: 2px 0;
+  line-height: 1.2;
+}
+
+/* 2. رقم الفاتورة وتاريخ الفاتورة في المنتصف فوق بعض أعلى مربع العميل */
+.top-invoice-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 2px 4px 6px;
+  font-size: 33px;
+  font-weight: 400;
+  direction: rtl;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.top-meta-item {
+  display: inline-flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.top-meta-label {
+  font-weight: 400;
+}
+
+.top-meta-value {
+  font-weight: 400;
+}
+
+/* 3. مربع بيانات العميل (العميل + العنوان + الهاتف) */
+.info-section {
+  border: 1.5px solid #000000;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  font-size: 33px;
+  font-weight: 400;
+  direction: rtl;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 3px;
+  line-height: 1.3;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-weight: 400;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cust-box .info-label, .notes-box .info-label {
+  font-weight: 900;
+  font-size: 38px;
+}
+.cust-box .info-row, .notes-box .info-row {
+  align-items: baseline;
+}
+.cust-box .info-value {
+  font-size: 33px;
+}
+.notes-box .info-row {
+  font-weight: 900;
+  font-size: 38px;
+}
+.notes-box .info-value {
+  font-weight: 400;
+}
+
+.info-value {
+  font-weight: 400;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 4. جدول الأصناف */
+.table-description {
+  font-size: 31px;
+  font-weight: 400;
+  margin-bottom: 5px;
+  white-space: pre-line;
+}
+
+.items-table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 6px;
+  table-layout: fixed;
+  direction: rtl;
+  border: none;
+  border-bottom: 3px dashed #000000;
+  margin-top: 2px;
+}
+
+.items-table thead { display: table-header-group; }
+
+.items-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.items-table thead th {
+  border: none;
+  border-bottom: 4px solid #000000;
+  padding: 5px 6px;
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  background-color: #ffffff;
+}
+
+.items-table tbody td {
+  border: none;
+  border-bottom: 4px solid #000000;
+  padding: 7px 6px;
+  font-size: 34px;
+  font-weight: 400;
+  vertical-align: middle;
+  text-align: right;
+}
+
+.items-table th.col-item, .items-table td.col-item { width: auto; text-align: right; white-space: nowrap; overflow: visible; }
+.items-table th.col-w { width: 112px; }
+.items-table th.col-p { width: 168px; }
+.items-table .name-fit { display: inline-block; white-space: nowrap; }
+
+.items-table th.col-num, .items-table td.col-num {
+  white-space: nowrap;
+  text-align: center;
+  font-weight: 400;
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: 31px;
+}
+
+
+.items-table thead th.col-item, .items-table thead th.col-num {
+  text-align: center;
+  font-weight: 700;
+  font-size: 36px;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.items-table tr.group-header td {
+  font-weight: 400;
+  font-size: 32px;
+  background-color: #ffffff;
+}
+
+/* 5. مربع إجمالي الوزن ومربع إجمالي الفاتورة (الرقم بجانب العنوان مباشرة) */
+.rect-summary-box {
+  border: 1.5px solid #000000;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  direction: rtl;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rect-summary-line {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 35px;
+  font-weight: 400;
+}
+
+.rect-summary-label {
+  font-weight: 400;
+}
+
+.rect-summary-value {
+  font-weight: 400;
+}
+
+.grand-total-line {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 38px;
+  font-weight: 400;
+}
+
+.grand-total-label {
+  font-weight: 400;
+}
+
+.grand-total-value {
+  font-weight: 400;
+}
+
+.tafqeet-line {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #000000;
+  font-size: 30px;
+  font-weight: 400;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* مربع واحد: الوزن + الفاتورة + نوع التحصيل (بدون فواصل) */
+.one-box {
+  border: 1.5px solid #000000;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  direction: rtl;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.one-box-line {
+  display: block;
+  font-size: 35px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.one-box-label {
+  font-weight: 700;
+  margin-left: 10px;
+}
+
+.one-box-value {
+  font-weight: 400;
+}
+
+/* 6. نوع التحصيل والتوصيل */
+.extra-meta-section {
+  border: 1.5px solid #000000;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  font-size: 32px;
+  font-weight: 400;
+  direction: rtl;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.meta-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.meta-line:last-child {
+  margin-bottom: 0;
+}
+
+.meta-label {
+  font-weight: 400;
+}
+
+.meta-value {
+  font-weight: 400;
+}
+
+.delivery-badge {
+  font-weight: 400;
+}
+
+/* 7. التذييل */
+.footer-section {
+  text-align: center;
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1.5px solid #000000;
+  line-height: 1.32;
+  direction: rtl;
+  break-before: avoid;
+  page-break-before: avoid;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.footer-custom-notes {
+  font-size: 29px;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+
+.qr-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 24px 0 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.qr-item {
+  flex: 0 0 calc((100% - 12px) / 3);
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: center;
+  border: 1.5px solid #000000;
+}
+.qr-title {
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1.15;
+  white-space: nowrap;
+  padding: 3.3px 1px;
+  border-bottom: 1.5px solid #000000;
+}
+.qr-img {
+  display: block;
+  margin: 0 auto;
+  width: 235px;
+  height: auto;
+}
+.footer-brand {
+  font-weight: 700;
+  font-size: 48px;
+  margin: 4px 0 2px;
+}
+
+.footer-address {
+  font-weight: 400;
+  font-size: 36px;
+  margin: 2px 0;
+}
+
+.footer-whatsapp {
+  font-weight: 400;
+  font-size: 34px;
+  direction: rtl;
+}
+
+a {
+  color: #000000;
+  text-decoration: none;
+}
+</style>
+<style id="dynamic-page-style"></style>
+</head>
+<body>
+<main></main>
+<script>
+fetch('/api4/view-v1' + window.location.search, {
+  headers: { 'Accept': 'application/json' },
+  credentials: 'same-origin',
+})
+  .then(response => response.json())
+  .then(data => {
+    renderDocument(data);
+  });
+
+const FIXED_BUSINESS_NAME = 'عطارة سدرة بدمنهور';
+const FIXED_LOCATION_TEXT = 'البحيرة - دمنهور';
+const FIXED_WHATSAPP_TEXT = 'واتساب: 01044760160';
+
+// ضبط طول صفحة الرول ديناميكيًا حسب طول الفاتورة الفعلي دون تصغير الخط إطلاقًا
+function syncRollPageHeight() {
+  const container = document.querySelector('.receipt-container');
+  const styleEl = document.getElementById('dynamic-page-style');
+  if (!container || !styleEl) return;
+
+  const contentHeightPx = Math.ceil(container.getBoundingClientRect().height);
+  const contentHeightMm = Math.ceil((contentHeightPx * 25.4) / 96) + 12;
+  const pageHeightMm = Math.max(297, contentHeightMm);
+
+  styleEl.textContent = '@page { size: 210mm ' + pageHeightMm + 'mm; margin: 2.5mm 7mm 2.5mm 0mm; }';
+}
+
+// أرقام التحويل زي المينيو بالضبط (app/page.js في sidra-menu): InstaPay و محفظة كاش بيستخدموا نفس الرقم
+const TRANSFER_NUMBER = '01009750003';
+// الحساب البنكي: المينيو مفيهوش رقم حساب. اكتب هنا رقم الحساب أو الايبان لو عايزه يظهر مع تحويل بنكي (سيبه فاضي = من غير رقم)
+const BANK_ACCOUNT_TEXT = '';
+
+// تطبيع الكتابة: شيل التشكيل ووحد الألف والياء والتاء المربوطة
+function normalizePaymentLabel(t) {
+  return String(t == null ? '' : t)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// instapay | wallet | bank | cash | other (غير معروف: يطبع الاسم بدون رقم)
+function classifyPayment(text) {
+  const n = normalizePaymentLabel(text);
+  if (!n) return 'other';
+  if (n === 'instapay' || n === 'انستاباي' || n === 'انستا باي' || n === 'انستا') return 'instapay';
+  if (n === 'محفظه كاش' || n === 'محفظه' || n === 'محفظه الكترونيه') return 'wallet';
+  if (n === 'تحويل بنكي' || n === 'حساب بنكي' || n === 'تحويل بنك' || n === 'بنكي') return 'bank';
+  if (n === 'نقدا' || n === 'نقد' || n === 'كاش') return 'cash';
+  return 'other';
+}
+
+function normalizeDigits(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+}
+
+function parseNumericValue(rawNumber, rawText) {
+  if (typeof rawNumber === 'number' && Number.isFinite(rawNumber)) {
+    return rawNumber;
+  }
+  if (typeof rawNumber === 'string' && rawNumber.trim() !== '') {
+    const n = Number(normalizeDigits(rawNumber).replace(/,/g, '').trim());
+    if (Number.isFinite(n)) return n;
+  }
+  if (typeof rawText === 'string' && rawText.trim() !== '') {
+    const normalized = normalizeDigits(rawText).replace(/,/g, '');
+    const match = normalized.match(/-?\d+(?:\.\d+)?/);
+    if (match) {
+      const n = Number(match[0]);
+      if (Number.isFinite(n)) return n;
+    }
+  }
+  return null;
+}
+
+function formatGrandTotalDisplay(rawNumber, rawText) {
+  const num = parseNumericValue(rawNumber, rawText);
+  if (num === null) {
+    return rawText || '';
+  }
+  const isInteger = Math.abs(num - Math.round(num)) < 1e-9;
+  if (isInteger) {
+    return String(Math.round(num)) + ' جنيه';
+  }
+  const cleaned = Number(num.toFixed(2)).toString();
+  return cleaned + ' جنيه';
+}
+
+function convertBelowThousand(n) {
+  const ones = [
+    '', 'واحد', 'اثنان', 'ثلاثة', 'أربعة',
+    'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'
+  ];
+  const teens = [
+    'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر',
+    'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'
+  ];
+  const tens = [
+    '', 'عشرة', 'عشرون', 'ثلاثون', 'أربعون',
+    'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'
+  ];
+  const hundreds = [
+    '', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة',
+    'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'
+  ];
+
+  const parts = [];
+  const h = Math.floor(n / 100);
+  const rem = n % 100;
+
+  if (h > 0) {
+    parts.push(hundreds[h]);
+  }
+
+  if (rem > 0) {
+    if (rem < 10) {
+      parts.push(ones[rem]);
+    } else if (rem < 20) {
+      parts.push(teens[rem - 10]);
+    } else {
+      const u = rem % 10;
+      const t = Math.floor(rem / 10);
+      if (u > 0) {
+        parts.push(ones[u] + ' و' + tens[t]);
+      } else {
+        parts.push(tens[t]);
+      }
+    }
+  }
+
+  return parts.join(' و');
+}
+
+function integerToArabicWords(n) {
+  if (n === 0) return 'صفر';
+
+  const parts = [];
+  const millions = Math.floor(n / 1000000);
+  const thousands = Math.floor((n % 1000000) / 1000);
+  const remainder = n % 1000;
+
+  if (millions > 0) {
+    if (millions === 1) {
+      parts.push('مليون');
+    } else if (millions === 2) {
+      parts.push('مليونان');
+    } else if (millions >= 3 && millions <= 10) {
+      parts.push(convertBelowThousand(millions) + ' ملايين');
+    } else {
+      parts.push(convertBelowThousand(millions) + ' مليون');
+    }
+  }
+
+  if (thousands > 0) {
+    if (thousands === 1) {
+      parts.push('ألف');
+    } else if (thousands === 2) {
+      parts.push('ألفان');
+    } else if (thousands >= 3 && thousands <= 10) {
+      parts.push(convertBelowThousand(thousands) + ' آلاف');
+    } else {
+      parts.push(convertBelowThousand(thousands) + ' ألف');
+    }
+  }
+
+  if (remainder > 0) {
+    parts.push(convertBelowThousand(remainder));
+  }
+
+  return parts.join(' و');
+}
+
+function generateArabicTafqeet(rawNumber, rawText) {
+  const num = parseNumericValue(rawNumber, rawText);
+  if (num === null || !Number.isFinite(num) || num < 0) return '';
+
+  const intPart = Math.floor(Math.abs(num) + 1e-9);
+  const fracPart = Math.round((Math.abs(num) - intPart) * 100);
+
+  if (intPart === 0 && fracPart === 0) return '';
+
+  const intWords = integerToArabicWords(intPart);
+  let result = 'فقط ' + intWords + ' جنيهًا مصريًا';
+
+  if (fracPart > 0) {
+    const fracWords = integerToArabicWords(fracPart);
+    result += ' و' + fracWords + ' قرشًا';
+  }
+
+  result += ' لا غير';
+  return result;
+}
+
+function isReferenceField(field, refValue) {
+  const key = (field.key || '').toLowerCase();
+  const label = (field.label || '').trim();
+  const text = (field.text || '').trim();
+
+  if (key === 'reference' || key === 'invoicenumber') return true;
+  if (
+    label === 'رقم الفاتورة' ||
+    label === 'فاتورة رقم' ||
+    label === 'المرجع' ||
+    label === 'مرجع' ||
+    label.toLowerCase() === 'reference' ||
+    label.toLowerCase() === 'invoice number'
+  ) {
+    return true;
+  }
+  if (refValue && text === String(refValue).trim() && label.includes('فاتورة')) {
+    return true;
+  }
+  return false;
+}
+
+function isDateField(field) {
+  const key = (field.key || '').toLowerCase();
+  const label = (field.label || '').trim();
+  const lowLabel = label.toLowerCase();
+
+  return (
+    key === 'date' ||
+    key === 'invoicedate' ||
+    key === 'issuedate' ||
+    label === 'تاريخ الفاتورة' ||
+    label === 'التاريخ' ||
+    label.includes('تاريخ') ||
+    lowLabel === 'date' ||
+    lowLabel === 'invoice date'
+  );
+}
+
+function isPhoneField(field) {
+  const key = (field.key || '').toLowerCase();
+  const label = (field.label || '').trim();
+  const lowLabel = label.toLowerCase();
+
+  return (
+    label.includes('هاتف') ||
+    label.includes('تليفون') ||
+    label.includes('موبايل') ||
+    label.includes('جوال') ||
+    label.includes('تلفون') ||
+    lowLabel.includes('phone') ||
+    lowLabel.includes('mobile') ||
+    lowLabel.includes('tel') ||
+    key.includes('phone') ||
+    key.includes('mobile')
+  );
+}
+
+function formatPhoneWithLeadingZero(rawText) {
+  if (rawText == null) return '';
+  const trimmed = String(rawText).trim();
+  if (!trimmed) return '';
+
+  const ascii = normalizeDigits(trimmed);
+  if (/^[1-9]\d{8,9}$/.test(ascii)) {
+    return '0' + trimmed;
+  }
+
+  return trimmed.replace(/(^|[^\d٠-٩۰-۹+])([1-9]\d{8,9}|[١-٩][٠-٩]{8,9})(?=$|[^\d٠-٩۰-۹])/g, '$10$2');
+}
+
+function isCollectionField(field) {
+  const label = (field.label || '').trim();
+  return (
+    label.includes('نوع التحصيل') ||
+    label.includes('طريقة التحصيل') ||
+    label.includes('التحصيل') ||
+    label.includes('طريقة الدفع') ||
+    label.includes('نوع الدفع') ||
+    label.includes('طريقة السداد')
+  );
+}
+
+function isDeliveryField(field) {
+  const label = (field.label || '').trim();
+  const text = (field.text || '').trim();
+  return (
+    label.includes('التوصيل') ||
+    label.includes('حالة التوصيل') ||
+    label.includes('توصيل') ||
+    label.includes('الشحن') ||
+    text.includes('توصيل مجاني') ||
+    text.includes('توصيل مجانى')
+  );
+}
+
+function isNotesField(field) {
+  const label = (field.label || '').trim();
+  return label.includes('ملاحظ');
+}
+
+function createCellContent(item, isPhone) {
+  const frag = document.createDocumentFragment();
+  if (!item) return frag;
+
+  let node;
+  if (item.image && item.image.url) {
+    const img = document.createElement('img');
+    img.src = item.image.url;
+    img.alt = item.text || '';
+    img.style.maxWidth = '70px';
+    img.style.maxHeight = '70px';
+    node = img;
+  } else {
+    node = document.createElement('span');
+    const raw = item.text != null ? String(item.text) : '';
+    node.textContent = isPhone ? formatPhoneWithLeadingZero(raw) : raw;
+  }
+
+  if (item.link && item.link.url) {
+    const a = document.createElement('a');
+    a.href = item.link.url;
+    a.target = '_top';
+    a.appendChild(node);
+    frag.appendChild(a);
+  } else {
+    frag.appendChild(node);
+  }
+  return frag;
+}
+
+function flattenFields(fieldsList) {
+  const result = [];
+  const walk = (arr) => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach(f => {
+      if (f && (f.text != null || f.image != null)) {
+        result.push(f);
+      }
+      if (f && Array.isArray(f.fields)) {
+        walk(f.fields);
+      }
+    });
+  };
+  walk(fieldsList);
+  return result;
+}
+
+function detectWeightColumn(leafColumns) {
+  for (let i = 0; i < leafColumns.length; i++) {
+    const rawLabel = (leafColumns[i].label || '').trim();
+    const lowerLabel = rawLabel.toLowerCase();
+
+    if (
+      rawLabel === 'كيلو' ||
+      rawLabel === 'كجم' ||
+      rawLabel.includes('كيلو') ||
+      rawLabel.includes('كجم') ||
+      lowerLabel === 'kg'
+    ) {
+      return { index: i, unit: 'كجم' };
+    }
+
+    if (
+      rawLabel === 'جرام' ||
+      rawLabel === 'جم' ||
+      rawLabel.includes('جرام') ||
+      rawLabel === 'غ' ||
+      rawLabel === 'غرام' ||
+      lowerLabel === 'g' ||
+      lowerLabel === 'gm'
+    ) {
+      return { index: i, unit: 'جم' };
+    }
+
+    if (rawLabel.includes('وزن')) {
+      return { index: i, unit: '' };
+    }
+  }
+  return { index: -1, unit: '' };
+}
+
+function mapColumnsSemantic(leafColumns, weightColIndex) {
+  let seqIdx = -1;
+  let itemIdx = -1;
+  let descIdx = -1;
+  let qtyIdx = weightColIndex;
+  let priceIdx = -1;
+  let totalIdx = -1;
+
+  leafColumns.forEach((col, i) => {
+    const lbl = (col.label || '').trim();
+    const low = lbl.toLowerCase();
+    const key = (col.key || '').toLowerCase();
+
+    if (seqIdx === -1 && (lbl === '#' || lbl === 'م' || lbl === 'تسلسل' || key === 'linenumber' || key === 'sequence')) {
+      seqIdx = i;
+      return;
+    }
+    if (totalIdx === -1 && (lbl.includes('الإجمالي') || lbl.includes('الاجمالي') || lbl.includes('المجموع') || low === 'total' || low === 'amount' || key === 'total' || key === 'amount')) {
+      totalIdx = i;
+      return;
+    }
+    if (priceIdx === -1 && (lbl.includes('سعر') || lbl.includes('السعر') || low.includes('price') || key.includes('price') || key === 'unitprice')) {
+      priceIdx = i;
+      return;
+    }
+    if (qtyIdx === -1 && (lbl.includes('الكمية') || lbl.includes('كمية') || lbl.includes('عدد') || low === 'qty' || low === 'quantity' || key === 'qty' || key === 'quantity')) {
+      qtyIdx = i;
+      return;
+    }
+    if (descIdx === -1 && (lbl.includes('البيان') || lbl.includes('بيان') || lbl.includes('الوصف') || lbl.includes('وصف') || low === 'description' || key === 'description')) {
+      descIdx = i;
+      return;
+    }
+    if (itemIdx === -1 && (lbl.includes('البند') || lbl.includes('الصنف') || low === 'item' || key === 'item')) {
+      itemIdx = i;
+    }
+  });
+
+  const used = new Set([seqIdx, itemIdx, descIdx, qtyIdx, priceIdx, totalIdx].filter(x => x !== -1));
+  const remaining = [];
+  for (let i = 0; i < leafColumns.length; i++) {
+    if (!used.has(i)) remaining.push(i);
+  }
+
+  if (itemIdx === -1 && remaining.length > 0) itemIdx = remaining.shift();
+  if (qtyIdx === -1 && remaining.length > 0) qtyIdx = remaining.shift();
+  if (priceIdx === -1 && remaining.length > 0) priceIdx = remaining.shift();
+  if (totalIdx === -1 && remaining.length > 0) totalIdx = remaining.shift();
+  if (descIdx === -1 && remaining.length > 0) descIdx = remaining.shift();
+
+  return { seqIdx, itemIdx, descIdx, qtyIdx, priceIdx, totalIdx };
+}
+
+function renderDocument(data) {
+  if (!data || data.error) return;
+
+  document.documentElement.dir = 'rtl';
+  document.documentElement.lang = data.language || 'ar';
+
+  const flatFields = flattenFields(data.fields);
+
+  let invoiceNumber = data.reference ? String(data.reference).trim() : '';
+  if (!invoiceNumber) {
+    const refField = flatFields.find(f => isReferenceField(f, ''));
+    if (refField && refField.text) {
+      invoiceNumber = String(refField.text).trim();
+    }
+  }
+
+  const docTitleParts = ['فاتورة'];
+  if (invoiceNumber) docTitleParts.push('#' + invoiceNumber);
+  if (data.recipient && data.recipient.name) {
+    docTitleParts.push(data.recipient.name);
+  } else {
+    docTitleParts.push(FIXED_BUSINESS_NAME);
+  }
+  document.title = docTitleParts.join(' — ');
+
+  const main = document.querySelector('main');
+  main.innerHTML = '';
+
+  const container = document.createElement('div');
+  container.className = 'receipt-container';
+
+  // 1. رأس الفاتورة (اللوجو + عطارة سدرة بدمنهور فقط بدون تكرار البحيرة - دمنهور)
+  const header = document.createElement('div');
+  header.className = 'header-section';
+
+  {
+    const logoWrap = document.createElement('div');
+    logoWrap.className = 'logo-wrap';
+    const logo = document.createElement('img');
+    logo.className = 'business-logo';
+    logo.src = 'data:image/png;base64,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';
+    logo.alt = 'عطارة سدرة';
+    logo.onload = syncRollPageHeight;
+    logoWrap.appendChild(logo);
+    header.appendChild(logoWrap);
+  }
+
+  const bName = document.createElement('div');
+  bName.className = 'business-name';
+  bName.textContent = 'دمنهور';
+  header.appendChild(bName);
+
+  const rawAddress = (data.business && data.business.address)
+    ? String(data.business.address).trim()
+    : '';
+  const footerAddressText = (rawAddress && rawAddress !== FIXED_BUSINESS_NAME)
+    ? rawAddress
+    : FIXED_LOCATION_TEXT;
+
+  container.appendChild(header);
+
+  // 2. فرز الحقول: فصل التاريخ ليكون مع رقم الفاتورة في المنتصف فوق بعض أعلى مربع العميل
+  const dateFields = [];
+  const customerBoxFields = [];
+  const collectionFields = [];
+  const deliveryFields = [];
+  const notesFields = [];
+
+  flatFields.forEach(f => {
+    const hasContent = (f.text != null && String(f.text).trim() !== '') || f.image != null;
+    if (!hasContent) return;
+
+    if (isReferenceField(f, invoiceNumber)) return;
+
+    if (isDateField(f)) {
+      dateFields.push(f);
+    } else if (isCollectionField(f)) {
+      collectionFields.push(f);
+    } else if (isDeliveryField(f)) {
+      deliveryFields.push(f);
+    } else if (isNotesField(f)) {
+      notesFields.push(f);
+    } else {
+      customerBoxFields.push(f);
+    }
+  });
+
+  // قراءة منطقة التوصيل من حقل التوصيل لو متملي، أو من عنوان العميل لو الحقل فاضي أو مش موجود
+  let grandNumForDelivery = null;
+  if (Array.isArray(data.totals) && data.totals.length > 0) {
+    let grandTot = null;
+    data.totals.forEach((tot, index) => {
+      if (tot.emphasis || index === data.totals.length - 1) grandTot = tot;
+    });
+    if (grandTot) grandNumForDelivery = parseNumericValue(grandTot.number, grandTot.text);
+  }
+
+  const deliveryFieldText = deliveryFields.length > 0 ? String(deliveryFields[0].text || '').trim() : '';
+  const recipientAddressText = (data.recipient && data.recipient.address) ? String(data.recipient.address) : '';
+  const zoneText = deliveryFieldText || recipientAddressText;
+  const insideDamanhour = zoneText.includes('دمنهور') && !zoneText.includes('خارج');
+  const freeDeliveryNow = insideDamanhour && grandNumForDelivery !== null && grandNumForDelivery >= 500;
+  const literalFree = deliveryFieldText === 'توصيل مجاني' || deliveryFieldText === 'توصيل مجانى' || deliveryFieldText === 'مجاني' || deliveryFieldText === 'مجانى';
+
+  // عرض رقم الفاتورة وتاريخ الفاتورة في المنتصف فوق بعض أعلى المربع تمامًا
+  if (invoiceNumber || dateFields.length > 0) {
+    const topMeta = document.createElement('div');
+    topMeta.className = 'top-invoice-meta';
+
+    if (invoiceNumber) {
+      const invItem = document.createElement('div');
+      invItem.className = 'top-meta-item';
+
+      const invLbl = document.createElement('span');
+      invLbl.className = 'top-meta-label';
+      invLbl.textContent = 'رقم الفاتورة:';
+
+      const invVal = document.createElement('span');
+      invVal.className = 'top-meta-value';
+      invVal.textContent = invoiceNumber;
+
+      invItem.appendChild(invLbl);
+      invItem.appendChild(invVal);
+      topMeta.appendChild(invItem);
+    }
+
+    dateFields.forEach(df => {
+      const dateItem = document.createElement('div');
+      dateItem.className = 'top-meta-item';
+
+      const dateLbl = document.createElement('span');
+      dateLbl.className = 'top-meta-label';
+      dateLbl.textContent = ((df.label || 'تاريخ الفاتورة').trim()) + ':';
+
+      const dateVal = document.createElement('span');
+      dateVal.className = 'top-meta-value';
+      dateVal.appendChild(createCellContent(df, false));
+
+      dateItem.appendChild(dateLbl);
+      dateItem.appendChild(dateVal);
+      topMeta.appendChild(dateItem);
+    });
+
+    container.appendChild(topMeta);
+  }
+
+  // 3. مربع العميل (العميل + العنوان + الهاتف يبدأ بصفر)
+  const hasRecipient = Boolean(
+    data.recipient &&
+    (
+      (data.recipient.name && String(data.recipient.name).trim()) ||
+      (data.recipient.address && String(data.recipient.address).trim()) ||
+      (data.recipient.email && String(data.recipient.email).trim())
+    )
+  );
+
+  if (hasRecipient || customerBoxFields.length > 0) {
+    const infoSection = document.createElement('div');
+    infoSection.className = 'info-section cust-box';
+
+    const addInfoRow = (labelStr, valueNodeOrText) => {
+      const row = document.createElement('div');
+      row.className = 'info-row';
+      if (labelStr) {
+        const lbl = document.createElement('span');
+        lbl.className = 'info-label';
+        lbl.textContent = labelStr + ' /\u00A0';
+        row.appendChild(lbl);
+      }
+      const val = document.createElement('span');
+      val.className = 'info-value';
+      if (typeof valueNodeOrText === 'string') {
+        val.textContent = valueNodeOrText;
+      } else if (valueNodeOrText) {
+        val.appendChild(valueNodeOrText);
+      }
+      row.appendChild(val);
+      infoSection.appendChild(row);
+    };
+
+    if (hasRecipient) {
+      if (data.recipient.name && String(data.recipient.name).trim()) {
+        addInfoRow('اسم العميل', String(data.recipient.name).trim().replace(/^(السيدة|السيد)\s*[-–—]\s*/, ''));
+      }
+      if (data.recipient.address && String(data.recipient.address).trim()) {
+        addInfoRow('العنوان', String(data.recipient.address).trim());
+      }
+      if (data.recipient.email && String(data.recipient.email).trim()) {
+        addInfoRow('البريد', String(data.recipient.email).trim());
+      }
+    }
+
+    customerBoxFields.forEach(f => {
+      const phoneFlag = isPhoneField(f);
+      addInfoRow((f.label || '').trim(), createCellContent(f, phoneFlag));
+    });
+
+    container.appendChild(infoSection);
+  }
+
+  // 4. جدول الأصناف واستخراج إجمالي الوزن الفعلي
+  let extractedWeightTotalText = '';
+
+  if (data.table) {
+    if (data.table.description && String(data.table.description).trim()) {
+      const desc = document.createElement('div');
+      desc.className = 'table-description';
+      desc.textContent = String(data.table.description).trim();
+      container.appendChild(desc);
+    }
+
+    const columns = Array.isArray(data.table.columns) ? data.table.columns : [];
+    const leafColumns = [];
+    const collectLeaves = (cols) => {
+      cols.forEach(c => {
+        if (Array.isArray(c.subcolumns) && c.subcolumns.length > 0) {
+          collectLeaves(c.subcolumns);
+        } else {
+          leafColumns.push(c);
+        }
+      });
+    };
+    collectLeaves(columns);
+
+    const weightInfo = detectWeightColumn(leafColumns);
+    const weightColIndex = weightInfo.index;
+    const weightUnit = weightInfo.unit;
+
+    const colMap = mapColumnsSemantic(leafColumns, weightColIndex);
+
+    let hasDescData = false;
+    if (colMap.descIdx !== -1) {
+      const checkDescRows = (rows) => {
+        if (!Array.isArray(rows)) return;
+        rows.forEach(row => {
+          const hasSubRows = Array.isArray(row.rows) && row.rows.length > 0;
+          const cells = Array.isArray(row.cells) ? row.cells : [];
+          if (!(hasSubRows && cells.length === 1) && cells.length > 0 && !row.isTotalRow) {
+            const descCell = cells[colMap.descIdx];
+            if (descCell && ((descCell.text != null && String(descCell.text).trim() !== '') || (descCell.image && descCell.image.url))) {
+              hasDescData = true;
+            }
+          }
+          if (hasSubRows) {
+            checkDescRows(row.rows);
+          }
+        });
+      };
+      checkDescRows(data.table.rows);
+    }
+
+    const tableEl = document.createElement('table');
+    tableEl.className = 'items-table';
+    tableEl.dir = 'rtl';
+
+    if (leafColumns.length > 0) {
+      const thead = document.createElement('thead');
+      const trHead = document.createElement('tr');
+
+      const headers = [
+        { text: 'الصنف', cls: 'col-item' },
+        { text: 'الوزن', cls: 'col-num col-w' },
+        { text: 'السعر', cls: 'col-num col-p' }
+      ];
+
+      headers.forEach(h => {
+        const th = document.createElement('th');
+        th.className = h.cls;
+        th.textContent = h.text;
+        trHead.appendChild(th);
+      });
+
+      thead.appendChild(trHead);
+      tableEl.appendChild(thead);
+    }
+
+    const tbody = document.createElement('tbody');
+    let itemSequence = 0;
+
+    const renderRows = (rows) => {
+      if (!Array.isArray(rows)) return;
+
+      rows.forEach(row => {
+        const hasSubRows = Array.isArray(row.rows) && row.rows.length > 0;
+        const cells = Array.isArray(row.cells) ? row.cells : [];
+
+        if (hasSubRows && cells.length === 1) {
+          const trGroup = document.createElement('tr');
+          trGroup.className = 'group-header';
+          const td = document.createElement('td');
+          td.colSpan = 3;
+          td.appendChild(createCellContent(cells[0], false));
+          trGroup.appendChild(td);
+          tbody.appendChild(trGroup);
+          renderRows(row.rows);
+          return;
+        }
+
+        if (cells.length > 0) {
+          if (row.isTotalRow) {
+            if (weightColIndex !== -1 && cells[weightColIndex]) {
+              const rawWeightTotal = cells[weightColIndex].text != null
+                ? String(cells[weightColIndex].text).trim()
+                : '';
+
+              if (rawWeightTotal !== '') {
+                const hasUnitAlready = weightUnit && rawWeightTotal.includes(weightUnit);
+                extractedWeightTotalText = (weightUnit && !hasUnitAlready)
+                  ? (rawWeightTotal + ' ' + weightUnit)
+                  : rawWeightTotal;
+              }
+            }
+          } else {
+            itemSequence += 1;
+            const tr = document.createElement('tr');
+
+            const cellText = (idx) => (idx !== -1 && cells[idx] && cells[idx].text != null) ? String(cells[idx].text).trim() : '';
+
+            // الصنف: الرقم قدام الاسم في نفس الخلية
+            const tdItemOuter = document.createElement('td');
+            tdItemOuter.className = 'col-item';
+            const tdItem = document.createElement('span');
+            tdItem.className = 'name-fit';
+            tdItemOuter.appendChild(tdItem);
+            tdItem.appendChild(document.createTextNode(itemSequence + '. '));
+            if (colMap.itemIdx !== -1 && cells[colMap.itemIdx]) {
+              tdItem.appendChild(createCellContent(cells[colMap.itemIdx], false));
+            }
+            if (hasDescData && colMap.descIdx !== -1 && cells[colMap.descIdx] && cellText(colMap.descIdx)) {
+              tdItem.appendChild(document.createTextNode(' - '));
+              tdItem.appendChild(createCellContent(cells[colMap.descIdx], false));
+            }
+
+            // الوزن: بالجرام (الكمية بالكيلو x 1000 وتشيل الأصفار الزايدة)
+            const tdQty = document.createElement('td');
+            tdQty.className = 'col-num';
+            const rawQty = cellText(colMap.qtyIdx);
+            let weightShown = rawQty;
+            const qtyNum = Number(normalizeDigits(rawQty).replace(/[^\d.]/g, ''));
+            if (rawQty && isFinite(qtyNum)) {
+              if (weightUnit === 'كجم') {
+                weightShown = String(Math.round(qtyNum * 1000 * 1000) / 1000) + ' جم';
+              } else if (weightUnit === 'جم') {
+                weightShown = String(Math.round(qtyNum * 1000) / 1000) + ' جم';
+              }
+            }
+            if (!weightShown) weightShown = '-';
+            if (weightShown) {
+              tdQty.textContent = weightShown;
+            }
+
+            // السعر: إجمالي السطر + جنيه
+            const tdTotal = document.createElement('td');
+            tdTotal.className = 'col-num';
+            let priceShown = cellText(colMap.totalIdx);
+            if (!priceShown) {
+              tdTotal.textContent = '-';
+            } else {
+              priceShown = priceShown.replace(/(\.|٫)0+$/, '');
+              if (!priceShown.includes('جنيه')) priceShown += ' جنيه';
+              tdTotal.textContent = priceShown;
+            }
+
+            tr.appendChild(tdItemOuter);
+            tr.appendChild(tdQty);
+            tr.appendChild(tdTotal);
+
+            tbody.appendChild(tr);
+          }
+        }
+
+        if (hasSubRows) {
+          renderRows(row.rows);
+        }
+      });
+    };
+
+    renderRows(data.table.rows);
+    tableEl.appendChild(tbody);
+    container.appendChild(tableEl);
+
+  }
+
+  // 5. مربع واحد بدون فواصل: اجمالى الوزن + اجمالى الفاتوره + نوع التحصيل (ورقم التحويل لو مش نقدا)
+  {
+    let grandText = '';
+    if (Array.isArray(data.totals) && data.totals.length > 0) {
+      let g = null;
+      data.totals.forEach((tot, index) => {
+        if (tot.emphasis || index === data.totals.length - 1) g = tot;
+      });
+      if (g) grandText = formatGrandTotalDisplay(g.number, g.text);
+    }
+
+    const mkLine = (label, valueNode) => {
+      const line = document.createElement('div');
+      line.className = 'one-box-line';
+      const lbl = document.createElement('span');
+      lbl.className = 'one-box-label';
+      lbl.textContent = label;
+      line.appendChild(lbl);
+      line.appendChild(valueNode);
+      return line;
+    };
+    const mkVal = (text) => {
+      const v = document.createElement('span');
+      v.className = 'one-box-value';
+      v.textContent = text;
+      return v;
+    };
+
+    const oneBox = document.createElement('div');
+    oneBox.className = 'one-box';
+    let hasAny = false;
+
+    if (extractedWeightTotalText) {
+      oneBox.appendChild(mkLine('اجمالى الوزن:', mkVal(extractedWeightTotalText)));
+      hasAny = true;
+    }
+    if (grandText) {
+      oneBox.appendChild(mkLine('اجمالى الفاتوره:', mkVal(grandText)));
+      hasAny = true;
+    }
+    collectionFields.forEach(f => {
+      const val = document.createElement('span');
+      val.className = 'one-box-value';
+      val.appendChild(createCellContent(f, false));
+      const payText = String(f.text != null ? f.text : '').trim();
+      const payKind = classifyPayment(payText);
+      let transferDetail = '';
+      if (payKind === 'instapay' || payKind === 'wallet') transferDetail = TRANSFER_NUMBER;
+      else if (payKind === 'bank') transferDetail = BANK_ACCOUNT_TEXT;
+      if (transferDetail) {
+        const sep = document.createElement('span');
+        sep.textContent = ' - رقم التحويل: ';
+        val.appendChild(sep);
+        const num = document.createElement('bdi');
+        num.dir = 'ltr';
+        num.textContent = transferDetail;
+        val.appendChild(num);
+      }
+      oneBox.appendChild(mkLine('نوع التحصيل:', val));
+      hasAny = true;
+    });
+    if (hasAny) container.appendChild(oneBox);
+  }
+
+  // التوصيل المجاني في مستطيل لوحده تحت الإجمالي
+  if (freeDeliveryNow || literalFree) {
+    const delBox = document.createElement('div');
+    delBox.className = 'rect-summary-box';
+
+    const delLine = document.createElement('div');
+    delLine.className = 'rect-summary-line';
+    delLine.style.justifyContent = 'center';
+
+    const badge = document.createElement('span');
+    badge.className = 'delivery-badge';
+    badge.style.fontWeight = '700';
+    badge.textContent = 'التوصيل مجاني، حساب المندوب علينا';
+
+    delLine.appendChild(badge);
+    delBox.appendChild(delLine);
+    container.appendChild(delBox);
+  }
+
+  // الملاحظات تحت نوع التحصيل مباشرة - بتظهر دايما، ولو فاضية تكتب "بدون"
+  {
+    const notesBox = document.createElement('div');
+    notesBox.className = 'info-section notes-box';
+
+    const addNotesRow = (valueNode) => {
+      const row = document.createElement('div');
+      row.className = 'info-row';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'info-label';
+      lbl.textContent = 'الملاحظات:';
+      row.appendChild(lbl);
+
+      const val = document.createElement('span');
+      val.className = 'info-value';
+      val.appendChild(valueNode);
+      row.appendChild(val);
+
+      notesBox.appendChild(row);
+    };
+
+    if (notesFields.length > 0) {
+      notesFields.forEach(f => addNotesRow(createCellContent(f, false)));
+    } else {
+      addNotesRow(document.createTextNode('بدون'));
+    }
+
+    container.appendChild(notesBox);
+  }
+
+  // 8. تذييل الفاتورة (عطارة سدرة بدمنهور -> البحيرة - دمنهور -> واتساب: 01044760160)
+  const footerSection = document.createElement('div');
+  footerSection.className = 'footer-section';
+
+  if (Array.isArray(data.footers) && data.footers.length > 0) {
+    const customFooters = document.createElement('div');
+    customFooters.className = 'footer-custom-notes';
+    data.footers.forEach(htmlStr => {
+      if (htmlStr && String(htmlStr).trim()) {
+        const block = document.createElement('div');
+        block.innerHTML = htmlStr;
+        const plain = (block.textContent || '').trim();
+        if (plain && !plain.includes('01044760160') && plain !== FIXED_BUSINESS_NAME) {
+          customFooters.appendChild(block);
+        }
+      }
+    });
+    if (customFooters.childNodes.length > 0) {
+      footerSection.appendChild(customFooters);
+    }
+  }
+
+  const fitItemNames = () => {
+    container.querySelectorAll('td.col-item').forEach(td => {
+      const sp = td.querySelector('.name-fit');
+      if (!sp) return;
+      const cs = getComputedStyle(td);
+      const avail = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      let size = 34;
+      sp.style.fontSize = size + 'px';
+      while (sp.scrollWidth > avail && size > 12) {
+        size -= 1;
+        sp.style.fontSize = size + 'px';
+      }
+    });
+  };
+
+  const footerThanks = document.createElement('div');
+  footerThanks.className = 'footer-brand';
+  footerThanks.textContent = 'شكرا لطلبكم';
+  footerSection.appendChild(footerThanks);
+
+  const footerContact = document.createElement('div');
+  footerContact.className = 'footer-address';
+  footerContact.textContent = 'لأي استفسار أو شكاوى كلمونا واتس 01044760160';
+  footerSection.appendChild(footerContact);
+
+  const makeQr = (t, src) => {
+    const item = document.createElement('div');
+    item.className = 'qr-item';
+    const title = document.createElement('div');
+    title.className = 'qr-title';
+    title.textContent = t;
+    item.appendChild(title);
+    const img = document.createElement('img');
+    img.className = 'qr-img';
+    img.alt = 'QR';
+    img.src = src;
+    img.onload = syncRollPageHeight;
+    item.appendChild(img);
+    return item;
+  };
+  const qrRow = document.createElement('div');
+  qrRow.className = 'qr-row';
+  qrRow.appendChild(makeQr('تابعونا على فيسبوك', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAr8AAAK/AQAAAABIYphDAAAFRklEQVR42u3dTXLyOBCH8X8HqsgObmCOMDcgR5mb2NwMbgK7WYYdVAE9C8my7OR9B2I5lZl5tCLG/oVqPrrabsnmmmT4iyYawMDAwMDAwMDAwMDA3wnL3f063Fj5Var9Xea+08I92yRp4+4uSTN3D5vyUbv7nRgDAwMDA4+Da+9GTDpmld/Maj9L0tEWYZO770JOO7SIZQdfiTEwMDAw8KgxT49OK0nS4ixJus1j0pF0eZVUHW4WyqyXsJepyq5T7d9CuXUgxsDAwMDAk8Ju9tY+nrk3bYl0MpOONifGwMDAwMDfBc/c3Y+WP30zc38P2Wrhnp3QI8bAwMDAwFPAy3Ct6JzyUBM2be01XFiauZutZO5bMzOp8otZE/bfhKMPxBgYGBgYuBC8tW6kJ0+halq4m61D1XTsbYrDs4PnxBgYGBgYeNSYS9LsH+fduo4mabuV3CRdTN6VW8QYGBgYGLjgiD3fjZZ+lzbtCb1uxElMVdsd3u7Vv9YUD4yzn5jXBAwMDAw8rmqSJJ3MXHtbuKTjepam4e5NUlYYmUtauKTKb1mL3sKJMTAwMDBwwaopjrT0Q1ci/aq2ivNr63avfM0IqiZgYGBg4ALwKXWKu+/Nst67s5Q1OFhs2svmNZn7Thez2MfXEGNgYGBg4JFVU7eGXrqwdE1rF+3aSUyzrJDq5jXFlfa8vfzU7kWMgYGBgYFHpCbPVmnNk06emvrjQxtEtNKBpCZgYGBg4C+Oto9h20h2l3SxXrJ50cYl6biOW1J/hA2kuPhe+/zTr/heOBQpcXph+C09aqZ683ZFYf8kKEXg7C17LwpnS+Gfi8J/ffo/yr5596Lw4dP3sQD8lj1uJgrFgx/kH/KzWXszDTzVK142U4Viqle8ehbuliCydukHhVm4s7jMeBh/9o+t2nLLsmUkSP8/Ft5P9c3b/dtC8fhv0JPwnY/bF/aeP+M2E73i+pmPBT9C3wdvLSa0uM5DvGR0y5Z3zX7jQhtEXM6ov4kY/0x4K9k037zGpwoFP/TAwP9XuGuDWPYuLH1oC5ek+iqFVolBz0M2C5c2CGBgYGDgcSOfciuFC0vpKtJpJWmz++SwhXf3azqt2lm4pspvprohxsCl4Lep4GYi2IqGonn6ZbyUjOsX4PVUJe9KkrS7Pn7Eg7uFEz77Vz18bvFBeD78H6XgbLc/isI22Ve6efqTlybTpqTjaXrSsusU3+XPxz+qtty6ZyuPP1s1rZ987x4OxerDg8c/R78dS5/ozSM1AQMDAw9SU76GXpWd4/PBVKfB2bsm24vmcWBgYGDgcqkpzWvSMOmkEqnbKyUwz1JT16FHagIGBgYGHgvfzMyqlIfMNn4JN2cyszq7u6BZNeiMUB1u4bS3ZaqtiDEwMDAwcIGqqel16B1C0nkf7lx/nMRU06EHDAwMDFw+NQ2uImWjy0PVZ6f98tFfzojUBAwMDAw8smoajm55V+/dSjAvpPqLwA7SHDEGBgYGBh5XNfVH3hae34kpFlK73s2Z3sOmODihBwwMDAxcBu6XSHGcwhp6F7Ps5kySFDbFkc1+cvdLXLuIGAMDAwMDf21kq0GsJHULiH+cVzrrF1dxh+02ZSt5diAxBgYGBgYuC9/MLKz4mtZ5uJmZWboXbrzxbTqht3DPaytiDAwMDAxcFp65N+Ge7Pma4nVvym2omtqpThezOCGqIcbAwMDAwCPGL9rxftsZsenNa4pTnZzmcWBgYGDgkqlpmIfiiq/Wv9t6PuU2O9Cyubp06AEDAwMDjxvm07hOjIGBgYGBgYGBgYGB/xPw36DbGIUERichAAAAAElFTkSuQmCC'));
+  qrRow.appendChild(makeQr('تواصل معنا واتساب', 'data:image/png;base64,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'));
+  qrRow.appendChild(makeQr('شوف المنيو', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAr8AAAK/AQAAAABIYphDAAAEYUlEQVR42u3dMZLiPBCG4a8xVZ6MvQHchL2Zh5vBTYYbjDOoAr4NLAvZZjZYmz/461W0qzFPoKSrpVYrrLcMr/SmAQwMDAwMDAwMDAwM/F/Csu3beHLrm9TYtn3sv7JtfyvSVBqNv8e/bmw/WGNgYGBg4HmhqfFzpNAkbfzIX331Qce2femmqhyt8rgRmoCBgYGBF4LbiIiIj+5/lf3Z/WvvixSx9006xC9JOsWmC2DXiPTVqfv1jjUGBgYGBn4TfI+wz7GSpNqWzrGWGp8jIpouWu2KAMYaAwMDAwMvNNZ/++PGkk4hyTrvqpukjb3SKeqLzBoDAwMDA783NG2msab9FQ/tLSm09T0kbb7Dkq4hSapyAcXerDEwMDAw8KLwIZ5j+MWpP35St6G3mp41ufjxmjUGBgYGBp6fNVXThKlyn0ilfOgclXWIlFtd47mhtzFrDAwMDAy84Cjqvh/Svi8eL6cuuXg8jTT1rBTP1leXW1E8DgwMDAw8D74XNeAfkn2Kda4Ul2o7FY+nq07lHp/URpUvRLHGwMDAwMDLwW2spL3biByH2qjsQ3f8lIvHyzhU2dEHsGvxQ9YYGBgYGPjfR9GCqE+Rij4PSnt8efcutX64dB9X9qc2fjHY0AMGBgYGnhmaUoQ5dvdrt/1UedZU5eMn9V+lFIlGRcDAwMDAC8Op9UPf58E+ReRuEKf46BoVpUrxyB1fv6QukfKLqnPWGBgYGBh4BvziyMhFC6LUqKjOX+3ddsdPtR2xzelWRESdfsgaAwMDAwP/4xg/ilH/cLC0nT6doS5reladUzwODAwMDLxQaHLxtkWKQylrinz8lOLQ86vhoxjHgUVoAgYGBgaenTUNX2LKWZPyLVwVZRDjyggP68kJTcDAwMDAC4WmRxGHJOWnBOvBVl1/sDQs7Suv3LKhBwwMDAy8CNzGqohWtt3fr21z7V1qAtsUU+mHqY2EuXILDAwMDLwEXOVLTKlCbzfuXVR8ZfvQTZ27EnP7nqrOU88I1hgYGBgYeKGsqUpBJ/dy3RRB58XDt7nqPOwjjYqAgYGBgZcZa0m6ryVt7LRJF5Iq69Dv2dVWaGtJh5CeX6XXBduIB2sMDAwMDLzYKKoZyutJk9q7yb2m/ENN68kpgwAGBgYGnheanpXiaQzvNT2ncsfXF7dw60FMIzQBAwMDA8/Mmsbj9kOfh+/pLVwXfWHzFKEJGBgYGHhm1jQc26JBxLHoXZSvOg3TrbLjK1kTMDAwMPAycDNq6qAiDl3zJabxU4LlV+mdjNSfnDUGBgYGBp6ZNTXFU4LDs6Zhn4dyQ++nygiyJmBgYGDgN8D3iM/uXtPvIuhEbAc99DQ9frqTNQEDAwMDvwWuigq96+CRQKdoFbGTpENscwBLU6wxMDAwMPCcMe487ryh51GFXpWLx8vRFG+ys6EHDAwMDLxcaBqOyb2msvbu7/3JqdADBgYGBp43wm+KeKwxMDAwMDAwMDAwMPD/Av4DqYBfFRl94DQAAAAASUVORK5CYII='));
+  footerSection.appendChild(qrRow);
+
+  container.appendChild(footerSection);
+
+  main.appendChild(container);
+  fitItemNames();
+  window.addEventListener('beforeprint', fitItemNames);
+
+  requestAnimationFrame(syncRollPageHeight);
+  setTimeout(syncRollPageHeight, 120);
+  window.addEventListener('beforeprint', syncRollPageHeight);
+}
+</script>
+</body>
+</html>
